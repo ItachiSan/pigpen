@@ -701,6 +701,25 @@
       "status": "review",
       "credit": "Original adapter that calls Autolith, https://github.com/lambda-symbolics/autolith, by Lambda Symbolics OÜ (ISC), pinned at tag v0.67.66, commit e5ac4659a983569d6596978ead27bd09a7cf3839. Autolith by Lambda Symbolics, autolith.rocks; no endorsement implied.",
       "notes": "Common Lisp on the PiG Lisp SDK (PiG 0.8.0 or later). No Autolith code is copied or shipped; the extension only runs the `autolith` program. Awaiting review."
+    },
+    {
+      "id": "btw",
+      "name": "BTW (pi-btw)",
+      "kind": "port",
+      "summary": "Parallel side conversations from /btw and /side: contextual, contextless tangent and read-only threads, hidden thread persistence, handoff into the main session, per-thread model and thinking overrides, optional headless extension tools and SSH workspaces.",
+      "upstream": {
+        "name": "pi-btw",
+        "url": "https://github.com/dbachelder/pi-btw",
+        "commit": "374465f0a2bd3df502c4f981405e61567d92046b",
+        "license": "MIT",
+        "author": "Dan Bachelder",
+        "path": "."
+      },
+      "targetPackage": "components/btw",
+      "lane": "pigpen-btw",
+      "status": "queued",
+      "credit": "Go port of pi-btw 0.8.1, https://github.com/dbachelder/pi-btw, by Dan Bachelder (MIT), at commit 374465f0a2bd3df502c4f981405e61567d92046b.",
+      "notes": "Inventory only (2026-12-01). 4 scanner PARTIALs, 0 blocking; manual review found child-session, headless package loading and SSH transport boundaries with no documented public Go SDK mapping. 131 upstream tests across 5 files. Awaiting owner decision on feature boundary before porting."
     }
   ]
 }
