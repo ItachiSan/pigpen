@@ -41,11 +41,18 @@ imports Pi host internals that are not in the extension SDK surface — `createA
 `SessionManager`, `createExtensionRuntime`, `ModelRuntime`, `DefaultPackageManager`,
 `DefaultResourceLoader`, `SettingsManager`, and tool-definition factories. The upstream's core
 behavior is a second in-process `AgentSession` with seeded messages, a chosen tool set, optional
-headless extension loading, event subscriptions, prompt queues and cancellation. PiG's documented
-host API offers `newSession(opts)`, `sendUserMessage`, `sendMessage`, `appendEntry`,
-`setActiveTools`, `getBranch`, `getModelAuth` and `complete`, but no documented way to seed a child
-session with arbitrary messages or bind arbitrary extension packages headlessly. Resolving whether
-these can be expressed through the public SDK is the first implementation decision.
+headless extension loading, event subscriptions, prompt queues and cancellation.
+
+PiG's Go SDK does have `Context.NewSession(opts)` and `CommandNewSessionOptions.Setup`; the SDK
+source (`context.go`, `extension_runner.go`, `agent_session_runtime.go`) confirms a setup hook can
+seed the new session's `SessionManager` before it starts. Those calls are **session replacement**
+paths — the host switches the active session — not a hidden child session that runs concurrently
+while the main turn continues. PiG also exposes `sendUserMessage`, `sendMessage`, `appendEntry`,
+`setActiveTools`, `getBranch`, `getModelAuth` and `complete` (the last may be unsupported by a
+given build). No public API found so far creates a standalone background child session, binds
+arbitrary extension packages headlessly, or exposes another extension's SSH transport as tool
+operations. Resolving whether those can be expressed only through the public SDK is the first
+implementation decision.
 
 ## Observable contracts (inventory)
 
@@ -83,16 +90,17 @@ a named skip; no blanket skip is acceptable.
 
 ## Inventory conclusion
 
-No hard "built-in" skip. Four scanner PARTIALs are manageable, but the central design — a second
-real session with seeded context, an arbitrary tool set, headless extension loading and live
-streaming — has no documented Go SDK mapping. SSH additionally depends on another vendor's private
-backend API loaded from the parent read tool's path.
+No hard "built-in" skip. Four scanner PARTIALs are manageable. The central design is the problem:
+`NewSession(setup)` can seed a replacement session, but pi-btw needs a second **concurrent, hidden**
+session with its own tools, events, prompt queue and cancellation while the main agent keeps
+working. No public SDK API found for that, for headless arbitrary package loading, or for a remote
+transport behind another extension's tool path. A faithful whole-extension port is therefore not
+currently feasible without either a new Go SDK capability or approved exclusions.
 
 Owner decision needed before `porting`:
 
-1. Whether a faithful child session can be built only with the public SDK (`newSession`, `Complete`,
-   `AppendEntry`, `Context.GetBranch`, remote components), or whether some behavior must be an
-   approved exclusion.
+1. Whether to fund a Go SDK capability for a background child session, or accept an approved
+   exclusion for the concurrent-session behavior and approximate it with one-shot `complete`.
 2. Feature boundary: all of C1-C12, or commands/state first with overlay and SSH as named
    exclusions.
 3. Whether the queued row is enough for now, or whether this inventory should remain local.
